@@ -70,16 +70,14 @@
   <textarea 
     id="editor" 
     class="fullscreen bg-editor-bg text-editor-text font-mono text-sm md:text-base p-6 md:p-10 no-scrollbar blur-effect" 
-    placeholder="开始输入内容..."></textarea>
+    placeholder="点击开始输入内容..."></textarea>
   
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const editor = document.getElementById('editor');
       
-      // 自动聚焦到编辑器
-      editor.focus();
-      editor.classList.remove('blur-effect');
-      editor.classList.add('no-blur');
+      // 不自动聚焦，保持默认模糊状态
+      // editor.focus();
       
       // 聚焦时移除模糊效果
       editor.addEventListener('focus', () => {
@@ -99,7 +97,7 @@
           editor.classList.remove('no-blur');
           editor.classList.add('blur-effect');
         } else {
-          // 只有当编辑器本身没有失去焦点时才移除模糊
+          // 只有当编辑器本身有焦点时才移除模糊
           if (document.activeElement === editor) {
             editor.classList.remove('blur-effect');
             editor.classList.add('no-blur');
