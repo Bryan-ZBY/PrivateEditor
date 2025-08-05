@@ -70,14 +70,27 @@
   <textarea 
     id="editor" 
     class="fullscreen bg-editor-bg text-editor-text font-mono text-sm md:text-base p-6 md:p-10 no-scrollbar blur-effect" 
-    placeholder="点击开始输入内容..."></textarea>
+    placeholder="点击开始输入内容... (双击ESC键退出编辑)"></textarea>
   
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const editor = document.getElementById('editor');
       
-      // 不自动聚焦，保持默认模糊状态
-      // editor.focus();
+      // ESC键双击检测变量
+      let lastEscPressTime = 0;
+      const escDoublePressThreshold = 300; // 300毫秒内按两次ESC视为双击
+      
+      // 监听键盘事件
+      editor.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const now = Date.now();
+          if (now - lastEscPressTime < escDoublePressThreshold) {
+            // 检测到ESC键双击
+            editor.blur(); // 手动触发失焦
+          }
+          lastEscPressTime = now;
+        }
+      });
       
       // 聚焦时移除模糊效果
       editor.addEventListener('focus', () => {
