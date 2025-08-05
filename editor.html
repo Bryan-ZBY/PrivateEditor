@@ -13,7 +13,8 @@
           colors: {
             'editor-bg': '#0a0a0a',
             'editor-text': '#f0f0f0',
-            'editor-accent': '#3b82f6'
+            'editor-accent': '#3b82f6',
+            'statusbar-bg': '#1a1a1a'
           },
           fontFamily: {
             'mono': ['Consolas', 'Monaco', 'Fira Code', 'monospace']
@@ -43,6 +44,17 @@
       .no-blur {
         filter: blur(0);
       }
+      .statusbar {
+        opacity: 0;
+        line-height: 30px;
+        transform: translateY(30px);
+        transition: opacity 0.4s ease, transform 0.4s ease;
+      }
+      .statusbar-visible {
+        opacity: 1;
+        line-height: 30px;
+        transform: translateY(0);
+      }
     }
   </style>
   
@@ -66,19 +78,76 @@
     }
   </style>
 </head>
-<body>
+<body class="relative">
   <textarea 
     id="editor" 
     class="fullscreen bg-editor-bg text-editor-text font-mono text-sm md:text-base p-6 md:p-10 no-scrollbar blur-effect" 
     placeholder="点击开始输入内容... (双击ESC键退出编辑)"></textarea>
   
+  <!-- 状态栏 -->
+  <div id="statusbar" class="statusbar absolute bottom-0 left-0 right-0 bg-statusbar-bg text-editor-text font-mono text-xs px-4 py-2 flex justify-between items-center border-t border-gray-800">
+    <div class="flex space-x-4">
+      <span id="char-count">0 字符</span>
+      <span id="word-count">0 单词</span>
+      <span id="line-count">1 行</span>
+    </div>
+    <div class="flex space-x-4">
+      <span id="cursor-position">行:1, 列:0</span>
+      <span id="last-saved">未保存</span>
+    </div>
+  </div>
+  
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const editor = document.getElementById('editor');
+      const statusbar = document.getElementById('statusbar');
+      const charCount = document.getElementById('char-count');
+      const wordCount = document.getElementById('word-count');
+      const lineCount = document.getElementById('line-count');
+      const cursorPosition = document.getElementById('cursor-position');
+      const lastSaved = document.getElementById('last-saved');
       
       // ESC键双击检测变量
       let lastEscPressTime = 0;
       const escDoublePressThreshold = 300; // 300毫秒内按两次ESC视为双击
+      
+      // 更新状态栏信息
+      function updateStatus() {
+        // 字符数
+        const text = editor.value;
+        charCount.textContent = `${text.length} 字符`;
+        
+        // 单词数
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        wordCount.textContent = `${words} 单词`;
+        
+        // 行数
+        const lines = text ? text.split('\n').length : 1;
+        lineCount.textContent = `${lines} 行`;
+        
+        // 光标位置
+        const cursorPos = editor.selectionStart;
+        const textToCursor = text.substring(0, cursorPos);
+        const currentLine = textToCursor.split('\n').length;
+        const currentColumn = textToCursor.split('\n').pop().length + 1;
+        cursorPosition.textContent = `行:${currentLine}, 列:${currentColumn}`;
+      }
+      
+      // 更新保存时间
+      function updateSavedTime() {
+        const now = new Date();
+        lastSaved.textContent = `保存于 ${now.toLocaleTimeString()}`;
+      }
+      
+      // 显示状态栏
+      function showStatusbar() {
+        statusbar.classList.add('statusbar-visible');
+      }
+      
+      // 隐藏状态栏
+      function hideStatusbar() {
+        statusbar.classList.remove('statusbar-visible');
+      }
       
       // 监听键盘事件
       editor.addEventListener('keydown', (e) => {
@@ -92,16 +161,29 @@
         }
       });
       
-      // 聚焦时移除模糊效果
+      // 输入时更新状态
+      editor.addEventListener('input', () => {
+        updateStatus();
+        localStorage.setItem(STORAGE_KEY, editor.value);
+        updateSavedTime();
+      });
+      
+      // 光标移动时更新位置信息
+      editor.addEventListener('click', updateStatus);
+      editor.addEventListener('keyup', updateStatus);
+      
+      // 聚焦时移除模糊效果并显示状态栏
       editor.addEventListener('focus', () => {
         editor.classList.remove('blur-effect');
         editor.classList.add('no-blur');
+        showStatusbar();
       });
       
-      // 失去焦点时添加模糊效果
+      // 失去焦点时添加模糊效果并隐藏状态栏
       editor.addEventListener('blur', () => {
         editor.classList.remove('no-blur');
         editor.classList.add('blur-effect');
+        hideStatusbar();
       });
       
       // 当页面隐藏时（切换标签页或最小化窗口）添加模糊效果
@@ -109,11 +191,13 @@
         if (document.hidden) {
           editor.classList.remove('no-blur');
           editor.classList.add('blur-effect');
+          hideStatusbar();
         } else {
           // 只有当编辑器本身有焦点时才移除模糊
           if (document.activeElement === editor) {
             editor.classList.remove('blur-effect');
             editor.classList.add('no-blur');
+            showStatusbar();
           }
         }
       });
@@ -137,19 +221,16 @@
       adjustPadding();
       window.addEventListener('resize', adjustPadding);
       
-      // 可选：本地存储自动保存
+      // 本地存储自动保存
       const STORAGE_KEY = 'editor_content';
       
       // 加载保存的内容
       const savedContent = localStorage.getItem(STORAGE_KEY);
       if (savedContent) {
         editor.value = savedContent;
+        updateStatus();
+        updateSavedTime();
       }
-      
-      // 输入时自动保存
-      editor.addEventListener('input', () => {
-        localStorage.setItem(STORAGE_KEY, editor.value);
-      });
     });
   </script>
 </body>
