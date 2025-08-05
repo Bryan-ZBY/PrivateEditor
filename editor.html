@@ -7,21 +7,20 @@
   <script src="https://cdn.tailwindcss.com"></script>
   
   <script>
-tailwind.config = {
-  theme: {
-    extend: {
-      colors: {
-        'editor-bg': '#0a0a0a',
-        'editor-text': '#f0f0f0',
-        'editor-accent': '#3b82f6'
-      },
-      fontFamily: {
-        // 替换为你需要的字体（优先使用前面的字体）
-        'mono': ['"Microsoft YaHei"', 'Consolas', 'SimSun', 'monospace']
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'editor-bg': '#0a0a0a',
+            'editor-text': '#f0f0f0',
+            'editor-accent': '#3b82f6'
+          },
+          fontFamily: {
+            'mono': ['Consolas', 'Monaco', 'Fira Code', 'monospace']
+          }
+        }
       }
     }
-  }
-}
   </script>
   
   <style type="text/tailwindcss">
@@ -36,6 +35,13 @@ tailwind.config = {
       .no-scrollbar {
         -ms-overflow-style: none;
         scrollbar-width: none;
+      }
+      .blur-effect {
+        filter: blur(5px);
+        transition: filter 0.3s ease;
+      }
+      .no-blur {
+        filter: blur(0);
       }
     }
   </style>
@@ -63,7 +69,7 @@ tailwind.config = {
 <body>
   <textarea 
     id="editor" 
-    class="fullscreen bg-editor-bg text-editor-text font-mono text-sm md:text-base p-6 md:p-10 no-scrollbar" 
+    class="fullscreen bg-editor-bg text-editor-text font-mono text-sm md:text-base p-6 md:p-10 no-scrollbar blur-effect" 
     placeholder="开始输入内容..."></textarea>
   
   <script>
@@ -72,6 +78,34 @@ tailwind.config = {
       
       // 自动聚焦到编辑器
       editor.focus();
+      editor.classList.remove('blur-effect');
+      editor.classList.add('no-blur');
+      
+      // 聚焦时移除模糊效果
+      editor.addEventListener('focus', () => {
+        editor.classList.remove('blur-effect');
+        editor.classList.add('no-blur');
+      });
+      
+      // 失去焦点时添加模糊效果
+      editor.addEventListener('blur', () => {
+        editor.classList.remove('no-blur');
+        editor.classList.add('blur-effect');
+      });
+      
+      // 当页面隐藏时（切换标签页或最小化窗口）添加模糊效果
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          editor.classList.remove('no-blur');
+          editor.classList.add('blur-effect');
+        } else {
+          // 只有当编辑器本身没有失去焦点时才移除模糊
+          if (document.activeElement === editor) {
+            editor.classList.remove('blur-effect');
+            editor.classList.add('no-blur');
+          }
+        }
+      });
       
       // 调整内边距以适应不同屏幕尺寸
       function adjustPadding() {
