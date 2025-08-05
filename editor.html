@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fullscreen Editor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        'editor-bg': '#0a0a0a',
+        'editor-text': '#f0f0f0',
+        'editor-accent': '#3b82f6'
+      },
+      fontFamily: {
+        // 替换为你需要的字体（优先使用前面的字体）
+        'mono': ['"Microsoft YaHei"', 'Consolas', 'SimSun', 'monospace']
+      }
+    }
+  }
+}
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .fullscreen {
+        width: 100vw;
+        height: 100vh;
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    }
+  </style>
+  
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #000;
+    }
+    
+    #editor {
+      resize: none;
+      outline: none;
+      line-height: 1.6;
+      transition: all 0.2s ease;
+    }
+    
+    #editor:focus {
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <textarea 
+    id="editor" 
+    class="fullscreen bg-editor-bg text-editor-text font-mono text-sm md:text-base p-6 md:p-10 no-scrollbar" 
+    placeholder="开始输入内容..."></textarea>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const editor = document.getElementById('editor');
+      
+      // 自动聚焦到编辑器
+      editor.focus();
+      
+      // 调整内边距以适应不同屏幕尺寸
+      function adjustPadding() {
+        const width = window.innerWidth;
+        if (width < 640) {
+          editor.classList.remove('p-6', 'p-10');
+          editor.classList.add('p-4');
+        } else if (width < 768) {
+          editor.classList.remove('p-4', 'p-10');
+          editor.classList.add('p-6');
+        } else {
+          editor.classList.remove('p-4', 'p-6');
+          editor.classList.add('p-10');
+        }
+      }
+      
+      // 初始化和窗口大小变化时调整
+      adjustPadding();
+      window.addEventListener('resize', adjustPadding);
+      
+      // 可选：本地存储自动保存
+      const STORAGE_KEY = 'editor_content';
+      
+      // 加载保存的内容
+      const savedContent = localStorage.getItem(STORAGE_KEY);
+      if (savedContent) {
+        editor.value = savedContent;
+      }
+      
+      // 输入时自动保存
+      editor.addEventListener('input', () => {
+        localStorage.setItem(STORAGE_KEY, editor.value);
+      });
+    });
+  </script>
+</body>
+</html>
