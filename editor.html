@@ -214,6 +214,14 @@
             class="fullscreen bg-editor-bg text-editor-text font-mono text-sm md:text-base p-6 md:p-10 no-scrollbar blur-effect" 
             placeholder="点击开始输入内容... (双击ESC键退出编辑)"></textarea>
 
+        <!-- 在body标签内添加提示组件 (放在textarea下方即可) -->
+        <div id="save-toast" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2 opacity-0 transition-all duration-300 translate-y-[-20px] z-50">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            <span>保存成功！内容已更新到历史记录</span>
+        </div>
+
         <!-- 状态栏 -->
         <div id="statusbar" class="statusbar absolute bottom-0 left-0 right-0 bg-statusbar-bg text-editor-text font-mono text-xs px-4 py-2 flex justify-between items-center border-t border-gray-800">
             <div class="flex space-x-4">
@@ -512,6 +520,22 @@
                 if (e.altKey && e.key === 'h') {
                     e.preventDefault(); // 阻止浏览器默认行为
                     showHistoryPanel();
+                }
+
+                if(e.ctrlKey && e.key === 's'){
+                    e.preventDefault();
+                    addHistoryRecord();
+
+                    // 显示保存提示
+                    const toast = document.getElementById('save-toast');
+                    toast.classList.remove('opacity-0', 'translate-y-[-20px]');
+                    toast.classList.add('opacity-100', 'translate-y-0');
+
+                    // 3秒后自动隐藏提示
+                    setTimeout(() => {
+                        toast.classList.remove('opacity-100', 'translate-y-0');
+                        toast.classList.add('opacity-0', 'translate-y-[-20px]');
+                    }, 3000);
                 }
 
                 if (e.key === 'Escape') {
